@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlobalPay on QDay Aevum</title>
+  <meta name="description" content="One wallet. Your own contactless bank card is the key. Scan a UPI or PromptPay QR, pay in tUSD8 on the Aevum testnet, and the shop is paid in rupees or baht.">
+  <meta property="og:title" content="GlobalPay on QDay Aevum">
+  <meta property="og:description" content="Pay any shop QR with a stablecoin. The shop gets local currency. Built for the Aevum Builder Challenge.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ccircle cx='44' cy='44' r='7' fill='%23ffd60a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="word" href="#top">GlobalPay<span class="dot" aria-hidden="true"></span></a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#aevum">On Aevum</a>
+      <a href="#proof">Proof</a>
+      <a href="#safety">Safety</a>
+      <a class="btn small" href="https://github.com/aagneye/global_pay">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <p class="tag">Testnet only &middot; Aevum Builder Challenge</p>
+    <h1>Pay any shop QR<br>with a stablecoin.</h1>
+    <p class="lead">Your savings are in stablecoins. The shop on the corner wants local currency. GlobalPay closes the gap: scan the QR the shop already shows, approve with your own bank card, and the shop is paid in rupees or baht.</p>
+    <div class="cta">
+      <a class="btn" href="#proof">See the proof on chain</a>
+      <a class="btn ghost" href="https://github.com/aagneye/global_pay">Read the code</a>
+    </div>
+  </section>
+
+  <section class="wrap cards" aria-label="What it does">
+    <article class="card">
+      <h2>Your card is your key</h2>
+      <p>Tap the contactless bank card you already carry. From then on every payment needs that card, and your fingerprint where the phone has one. No special crypto card.</p>
+    </article>
+    <article class="card">
+      <h2>Any UPI or PromptPay QR</h2>
+      <p>India's UPI and Thailand's PromptPay codes work as they are. The shop installs nothing and never touches crypto.</p>
+    </article>
+    <article class="card">
+      <h2>Gasless for you</h2>
+      <p>You sign once. Our relayer submits the transaction and pays the gas, so you never need a gas token.</p>
+    </article>
+  </section>
+
+  <section id="how" class="wrap block">
+    <h2>How a payment works</h2>
+    <ol class="steps">
+      <li><b>Quote.</b> The backend prices the QR at the live rate plus a spread, locks it for 60 seconds, and signs it.</li>
+      <li><b>Approve.</b> You tap your registered card, then sign a gasless EIP-3009 authorization that is bound to that one quote.</li>
+      <li><b>Pay.</b> The relayer calls <code>pay()</code> on the settlement contract. It pulls exactly the quoted tUSD8 and records the payment.</li>
+      <li><b>Payout.</b> The backend sees the <code>PaymentReceived</code> event and pays the shop in rupees or baht (a simulated partner on testnet).</li>
+      <li><b>Settle or refund.</b> The operator settles the tUSD8 to the treasury, or refunds you if the payout failed. An unclear payout is never settled or refunded automatically.</li>
+    </ol>
+  </section>
+
+  <section id="aevum" class="wrap block">
+    <h2>Built on QDay Aevum</h2>
+    <p class="muted">Aevum is a post-quantum, EVM-compatible chain. GlobalPay runs on its public testnet.</p>
+    <dl class="facts" id="facts">
+      <div><dt>Network</dt><dd>QDay Aevum testnet, chain ID 44005</dd></div>
+      <div><dt>Explorer</dt><dd><a href="https://explorer-test.qday.info">explorer-test.qday.info</a></dd></div>
+      <div><dt>Stablecoin</dt><dd>tUSD8 &middot; <a id="tokenLink" href="https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483"><code>0x4565&hellip;3483</code></a> &middot; 6 decimals &middot; EIP-3009</dd></div>
+      <div><dt>EVM level</dt><dd>Shanghai. The contracts are compiled for it, because Aevum rejects the Cancun opcodes MCOPY, TSTORE and BLOBHASH.</dd></div>
+      <div><dt>Stack</dt><dd>Solidity and Foundry, viem, TypeScript, Flutter</dd></div>
+    </dl>
+  </section>
+
+  <section id="proof" class="wrap block">
+    <h2>Proof on chain</h2>
+    <p class="muted" id="proofIntro">Loading&hellip;</p>
+    <div id="proofBody"></div>
+    <noscript><p class="muted">Enable JavaScript to see the deployed addresses, or read them in <a href="https://github.com/aagneye/global_pay/blob/main/docs/aevum.md">docs/aevum.md</a>.</p></noscript>
+  </section>
+
+  <section id="video" class="wrap block" hidden>
+    <h2>Demo video</h2>
+    <video id="demo" controls preload="metadata" playsinline></video>
+  </section>
+
+  <section id="safety" class="wrap block">
+    <h2>Safety and trust</h2>
+    <ul class="grid">
+      <li><b>Quotes expire in 60 seconds.</b> A stale price can't be paid.</li>
+      <li><b>One signature, one quote.</b> The authorization's nonce is the quote ID, so it can't be replayed or redirected.</li>
+      <li><b>The relayer can't take your money.</b> The token's own rule lets only the contract receive the authorized amount.</li>
+      <li><b>Operator-only settle and refund.</b> Role-based access on the contract, with pause and an immutable address list for tokens.</li>
+      <li><b>Refund if the payout fails.</b> The tUSD8 goes back to the payer. Unclear outcomes wait for a human.</li>
+      <li><b>Your card is a possession factor.</b> Only a salted hash and the last four digits stay on the phone. The card number is never stored or sent.</li>
+    </ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>What is real, and what is not</h2>
+    <div class="two">
+      <div class="panel">
+        <h3>Real</h3>
+        <ul>
+          <li>The Solidity settlement contract and its tests</li>
+          <li>The TypeScript backend: quotes, relayer, indexer, payouts state machine</li>
+          <li>The Flutter app, including the card key and UPI scanning</li>
+          <li>Live USDC exchange rates</li>
+          <li>451 backend, 489 app and 47 contract tests</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Simulated or limited</h3>
+        <ul>
+          <li>The UPI and PromptPay payout partners, and KYC</li>
+          <li>Everything is testnet: no real money moves</li>
+          <li>Android emulators have no NFC, so demos use a demo card</li>
+          <li>The faucet gives 1 tUSD8 a day, so demo payments are small</li>
+          <li>Tapping a phone at a bank terminal needs a card-emulation partner and is not built</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <h2>Baseline and what is new</h2>
+    <p>GlobalPay was first written on 12&ndash;15 November 2026, before the challenge's build window (16 November to 11 December). The Aevum work was done on 9&ndash;10 December: the chain and token settings, the Shanghai build of the contracts, the testnet helper script, the tUSD8 labels in the app, this demo site, and removing the code for other chains. On 11 December the git history was rebuilt as a series of small commits from the finished code, so the commit dates all show that day and do not show when each part was written: the dates here are the record.</p>
+  </section>
+
+  <section class="wrap block">
+    <h2>Run it yourself</h2>
+    <p>The runbook walks through keys, funding, deploying the contract, running the backend and paying a UPI QR: <a href="https://github.com/aagneye/global_pay/blob/main/docs/aevum.md">docs/aevum.md</a>.</p>
+    <pre><code>cd services/api
+npm ci
+npm run testnet -- init      # keys and settings
+npm run testnet -- status    # what to fund next
+npm run testnet -- pay       # one payment, with explorer links</code></pre>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>GlobalPay &middot; MIT licence &middot; testnet only, no real money</span>
+    <a href="https://github.com/aagneye/global_pay">github.com/aagneye/global_pay</a>
+  </div>
+</footer>
+
+<script>
+(async function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var data;
+  try { data = await (await fetch('proof.json', { cache: 'no-store' })).json(); }
+  catch (e) { $('proofIntro').textContent = 'The proof list could not be loaded. See docs/aevum.md in the repository.'; return; }
+
+  var ex = data.network.explorer.replace(/\/$/, '');
+  var link = function (path, text) {
+    var a = document.createElement('a');
+    a.href = ex + path; a.textContent = text; a.rel = 'noopener';
+    return a;
+  };
+  var row = function (label, node) {
+    var d = document.createElement('div'); var t = document.createElement('dt'); var v = document.createElement('dd');
+    t.textContent = label; v.appendChild(node); d.appendChild(t); d.appendChild(v); return d;
+  };
+  var short = function (h) { return h.slice(0, 10) + '…' + h.slice(-6); };
+
+  var body = $('proofBody');
+  if (!data.settlement) {
+    $('proofIntro').textContent = 'The settlement contract has not been deployed to the Aevum testnet yet: the deployment is waiting on testnet funds. This section lists the contract and the real payment transactions as soon as they exist. Nothing here is a placeholder.';
+  } else {
+    $('proofIntro').textContent = 'Everything below is a real Aevum testnet transaction. Open any link on the explorer.';
+    var dl = document.createElement('dl'); dl.className = 'facts';
+    var c = document.createElement('span'); c.appendChild(link('/address/' + data.settlement.address, data.settlement.address));
+    dl.appendChild(row('Settlement contract', c));
+    if (data.settlement.deployTx) dl.appendChild(row('Deployment', link('/tx/' + data.settlement.deployTx, short(data.settlement.deployTx))));
+    (data.payments || []).forEach(function (p) {
+      var s = document.createElement('span');
+      s.appendChild(document.createTextNode(p.label + ': '));
+      s.appendChild(link('/tx/' + p.payTx, 'pay ' + short(p.payTx)));
+      if (p.settleTx) { s.appendChild(document.createTextNode(' · ')); s.appendChild(link('/tx/' + p.settleTx, 'settle ' + short(p.settleTx))); }
+      if (p.upiRef) s.appendChild(document.createTextNode(' · UPI ref ' + p.upiRef));
+      dl.appendChild(row('Payment', s));
+    });
+    body.appendChild(dl);
+  }
+
+  if (data.video) {
+    var v = $('demo'); v.src = data.video; $('video').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

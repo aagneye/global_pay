@@ -1,0 +1,16 @@
+{
+  "network": {
+    "name": "QDay Aevum testnet",
+    "chainId": 44005,
+    "rpc": "https://rpc-test.qday.info",
+    "explorer": "https://explorer-test.qday.info"
+  },
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "settlement": null,
+  "payments": [],
+  "video": null
+}
