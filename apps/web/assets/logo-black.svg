@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="GlobalPay">
+  <defs>
+    <mask id="notch" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <polygon points="512,512 1100,512 890,62" fill="#000"/>
+    </mask>
+    <clipPath id="outer"><circle cx="512" cy="512" r="314"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" rx="0" fill="#0A0A0A"/>
+  <g mask="url(#notch)"><circle cx="512" cy="512" r="262" fill="none" stroke="#FFFFFF" stroke-width="104"/></g>
+  <rect x="512" y="512" width="314" height="104" fill="#FFFFFF" clip-path="url(#outer)"/>
+  <circle cx="812" cy="812" r="54" fill="#FFD60A"/>
+</svg>
