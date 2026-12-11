@@ -1,0 +1,39 @@
+# Local development services. Credentials here are for local use only.
+name: globalpay
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: globalpay
+      POSTGRES_PASSWORD: globalpay
+      POSTGRES_DB: globalpay
+    ports:
+      # Set POSTGRES_PORT (e.g. in a root .env) if another Postgres already uses 5432.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U globalpay -d globalpay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The API as a container, for the Aevum testnet demo: docker compose --profile demo up --build
+  # Settings come from services/api/.env.testnet (made by `npm run testnet -- init`).
+  api:
+    profiles: ["demo"]
+    build: ./services/api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: services/api/.env.testnet
+        required: true
+    environment:
+      DATABASE_URL: postgresql://globalpay:globalpay@postgres:5432/globalpay
+    ports:
+      - "${API_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
