@@ -1,0 +1,11 @@
+# Foundry build output
+out/
+cache/
+
+# Local-chain (anvil) broadcasts; testnet broadcasts are kept as deployment records
+broadcast/*/31337/
+# Rehearsals (no --broadcast) write dry-run records
+broadcast/**/dry-run/
+
+# Secrets
+.env
